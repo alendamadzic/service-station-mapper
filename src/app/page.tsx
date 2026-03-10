@@ -1,7 +1,6 @@
 "use client";
 
 import { LocationInput } from "@/components/location-input";
-import { MapDisplay } from "@/components/map-display";
 import { ServiceStationList } from "@/components/service-station-list";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
@@ -27,9 +26,15 @@ import type {
   ServiceStationWithDistance,
 } from "@/types/service-station";
 import { Fuel, HomeIcon, RouteIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+
+const MapDisplay = dynamic(
+  () => import("@/components/map-display").then((m) => m.MapDisplay),
+  { ssr: false },
+);
 
 export default function Page() {
   const [startLocation, setStartLocation] = useState<Location | null>(null);
@@ -115,8 +120,8 @@ export default function Page() {
                     <Fuel className="size-4" />
                   </div>
                   <div className="grid flex-1 text-left leading-tight">
-                    <span className="font-semibold">
-                      Service Station Mapper
+                    <span className="font-semibold tracking-tight">
+                      service stations.
                     </span>
                     <span className="truncate text-muted-foreground text-xs">
                       Plan your journey and find service stations along your

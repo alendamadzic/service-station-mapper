@@ -26,7 +26,7 @@ export async function geocodeAddress(
   try {
     const response = await fetch(url, {
       headers: {
-        "User-Agent": "Service Station Mapper",
+        "User-Agent": "service stations.",
       },
     });
 

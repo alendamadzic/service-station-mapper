@@ -113,6 +113,33 @@ function interpolatePoint(start: Location, end: Location, t: number): Location {
 }
 
 /**
+ * Get the geographic bounding box of a route with an extra buffer in degrees
+ */
+function getRouteBoundingBox(
+  routeCoordinates: [number, number][],
+  bufferDeg: number,
+): { minLng: number; maxLng: number; minLat: number; maxLat: number } {
+  let minLng = routeCoordinates[0][0];
+  let maxLng = routeCoordinates[0][0];
+  let minLat = routeCoordinates[0][1];
+  let maxLat = routeCoordinates[0][1];
+
+  for (const [lng, lat] of routeCoordinates) {
+    if (lng < minLng) minLng = lng;
+    if (lng > maxLng) maxLng = lng;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  }
+
+  return {
+    minLng: minLng - bufferDeg,
+    maxLng: maxLng + bufferDeg,
+    minLat: minLat - bufferDeg,
+    maxLat: maxLat + bufferDeg,
+  };
+}
+
+/**
  * Filter service stations that are within the specified distance of the route
  * @param stations Array of service stations
  * @param routeCoordinates Array of [longitude, latitude] coordinates defining the route
@@ -128,9 +155,23 @@ export function filterServiceStationsAlongRoute(
     return [];
   }
 
+  // Pre-filter by bounding box — 5 miles ≈ 0.08 degrees, use 0.1 as buffer
+  const bufferDeg = Math.max(0.1, maxDistanceMiles / 55);
+  const bbox = getRouteBoundingBox(routeCoordinates, bufferDeg);
+
   const filtered: ServiceStationWithDistance[] = [];
 
   for (const station of stations) {
+    // Quick bounding box rejection before expensive Haversine calculations
+    const [sLng, sLat] = station.geometry.coordinates;
+    if (
+      sLng < bbox.minLng ||
+      sLng > bbox.maxLng ||
+      sLat < bbox.minLat ||
+      sLat > bbox.maxLat
+    ) {
+      continue;
+    }
     const [lon, lat] = station.geometry.coordinates;
     const stationLocation: Location = { longitude: lon, latitude: lat };
 

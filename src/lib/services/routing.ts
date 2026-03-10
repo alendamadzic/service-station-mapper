@@ -37,7 +37,7 @@ export async function getRoute(
   try {
     const response = await fetch(url, {
       headers: {
-        "User-Agent": "Service Station Mapper",
+        "User-Agent": "service stations.",
       },
     });
 
